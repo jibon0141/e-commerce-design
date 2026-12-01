@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EasyMart Command — Executive Store Intelligence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #d8e2ee;
+      --grid-line: rgba(15, 23, 42, 0.035);
+      --aurora-1: rgba(6, 182, 212, 0.16);
+      --aurora-2: rgba(99, 102, 241, 0.12);
+      --surface-card: rgba(255, 255, 255, 0.82);
+      --border-card: rgba(15, 23, 42, 0.09);
+      --shadow-card:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 4px 10px rgba(15, 23, 42, 0.05),
+        0 18px 36px -12px rgba(15, 23, 42, 0.12);
+      --hover-border: rgba(8, 145, 178, 0.5);
+      --nav-active-bg: linear-gradient(90deg, rgba(34, 211, 238, 0.2) 0%, rgba(20, 184, 166, 0.08) 100%);
+      --nav-active-border: rgba(34, 211, 238, 0.38);
+      --nav-active-text: #ffffff;
+      --scroll-track: #d8e2ee;
+      --scroll-thumb: #94a3b8;
+    }
+
+    html.dark {
+      --bg-canvas: #05070b;
+      --grid-line: rgba(255, 255, 255, 0.03);
+      --aurora-1: rgba(34, 211, 238, 0.15);
+      --aurora-2: rgba(20, 184, 166, 0.09);
+      --surface-card: linear-gradient(180deg, rgba(16, 22, 32, 0.84) 0%, rgba(10, 14, 21, 0.92) 100%);
+      --border-card: rgba(255, 255, 255, 0.075);
+      --shadow-card:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 18px 42px -14px rgba(0, 0, 0, 0.78);
+      --hover-border: rgba(34, 211, 238, 0.34);
+      --nav-active-bg: linear-gradient(90deg, rgba(34, 211, 238, 0.18) 0%, rgba(20, 184, 166, 0.06) 100%);
+      --nav-active-border: rgba(34, 211, 238, 0.34);
+      --nav-active-text: #ffffff;
+      --scroll-track: #05070b;
+      --scroll-thumb: #1e293b;
+    }
+
+    /* Vibrant Colorful KPI Cards in Light Mode */
+    html:not(.dark) .kpi-color-1 {
+      background: linear-gradient(135deg, #06b6d4 0%, #0d9488 100%);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 28px -8px rgba(6, 182, 212, 0.42);
+    }
+    html:not(.dark) .kpi-color-2 {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 28px -8px rgba(79, 70, 229, 0.4);
+    }
+    html:not(.dark) .kpi-color-3 {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 28px -8px rgba(234, 88, 12, 0.38);
+    }
+    html:not(.dark) .kpi-color-4 {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 28px -8px rgba(16, 185, 129, 0.38);
+    }
+    html:not(.dark) .kpi-color-1 *,
+    html:not(.dark) .kpi-color-2 *,
+    html:not(.dark) .kpi-color-3 *,
+    html:not(.dark) .kpi-color-4 * {
+      color: #ffffff !important;
+    }
+    html:not(.dark) .kpi-color-card .kpi-badge {
+      background: rgba(255, 255, 255, 0.2) !important;
+      border-color: rgba(255, 255, 255, 0.25) !important;
+    }
+    html:not(.dark) .kpi-color-card .kpi-sub {
+      color: rgba(255, 255, 255, 0.85) !important;
+    }
+
+    /* Soft Tinted Frosted Panels in Light Mode (No Plain White) */
+    html:not(.dark) .panel-cyan {
+      background: linear-gradient(155deg, rgba(236, 254, 255, 0.92) 0%, rgba(255, 255, 255, 0.85) 55%, rgba(240, 253, 250, 0.9) 100%);
+      border-color: rgba(6, 182, 212, 0.22);
+    }
+    html:not(.dark) .panel-indigo {
+      background: linear-gradient(155deg, rgba(238, 242, 255, 0.92) 0%, rgba(255, 255, 255, 0.85) 55%, rgba(245, 243, 255, 0.9) 100%);
+      border-color: rgba(99, 102, 241, 0.22);
+    }
+    html:not(.dark) .panel-sky {
+      background: linear-gradient(155deg, rgba(240, 249, 255, 0.92) 0%, rgba(255, 255, 255, 0.85) 55%, rgba(241, 245, 249, 0.9) 100%);
+      border-color: rgba(14, 165, 233, 0.22);
+    }
+    html:not(.dark) .panel-emerald {
+      background: linear-gradient(155deg, rgba(236, 253, 245, 0.92) 0%, rgba(255, 255, 255, 0.85) 55%, rgba(240, 253, 250, 0.9) 100%);
+      border-color: rgba(16, 185, 129, 0.22);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(ellipse 75% 45% at 50% -15%, var(--aurora-1), transparent),
+        radial-gradient(ellipse 45% 35% at 95% 5%, var(--aurora-2), transparent),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      background-attachment: fixed;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .luxe-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-card);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      position: relative;
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease, background 0.35s ease;
+    }
+
+    .luxe-card:hover {
+      border-color: var(--hover-border);
+      transform: translateY(-2px);
+    }
+
+    /* Subtle top accent hairline on KPI cards */
+    .kpi-glow-line::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.55), transparent);
+      opacity: 0.7;
+    }
+
+    /* Signature EasyMart Shimmer CTA */
+    @keyframes shine {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+
+    .shimmer-btn {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shimmer-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+      animation: shine 3.8s infinite;
+      pointer-events: none;
+    }
+
+    /* Collapsible Sidebar */
+    #sidebar {
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    #sidebar.collapsed {
+      width: 78px;
+    }
+
+    #sidebar.collapsed .brand-header {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    #sidebar.collapsed .brand-link {
+      gap: 0;
+    }
+
+    #sidebar.collapsed .sidebar-collapse-btn,
+    #sidebar.collapsed .nav-label,
+    #sidebar.collapsed .nav-section-title,
+    #sidebar.collapsed .brand-text,
+    #sidebar.collapsed .profile-meta,
+    #sidebar.collapsed .nav-badge,
+    #sidebar.collapsed .store-status-card,
+    #sidebar.collapsed .submenu,
+    #sidebar.collapsed .dropdown-chevron {
+      display: none !important;
+    }
+
+    .dropdown-chevron {
+      transition: transform 0.25s ease;
+    }
+
+    .dropdown-open .dropdown-chevron {
+      transform: rotate(180deg);
+    }
+
+    .sub-active {
+      color: #22d3ee !important;
+      font-weight: 600;
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    #sidebar.collapsed .nav-item {
+      justify-content: center;
+      gap: 0;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    #sidebar.collapsed .profile-card {
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .nav-active {
+      background: var(--nav-active-bg);
+      border: 1px solid var(--nav-active-border);
+      color: var(--nav-active-text) !important;
+      box-shadow: 0 6px 20px -6px rgba(6, 182, 212, 0.28);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--scroll-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+  </style>
+</head>
+
+<body class="min-h-screen flex antialiased text-slate-800 dark:text-slate-200 selection:bg-cyan-500/30 selection:text-cyan-950 dark:selection:text-cyan-100">
+
+  <!-- Mobile Backdrop -->
+  <div id="mobile-backdrop" onclick="toggleMobileSidebar()"
+    class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- ===== SIDEBAR (Dark Nav in both modes) ===== -->
+  <aside id="sidebar"
+    class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#090d16] backdrop-blur-2xl border-r border-white/[0.07] flex flex-col justify-between p-3.5 -translate-x-full lg:translate-x-0">
+
+    <div class="space-y-6 overflow-y-auto pr-0.5">
+      <!-- Brand Header -->
+      <div class="brand-header flex items-center justify-between px-1.5 pt-1 transition-all">
+        <a href="index.html" class="brand-link flex items-center gap-2.5 min-w-0 group">
+          <div
+            class="shimmer-btn w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-teal-400 flex items-center justify-center text-slate-950 shadow-lg shadow-cyan-500/30 flex-shrink-0 group-hover:scale-105 transition-transform">
+            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+          </div>
+          <div class="brand-text flex flex-col min-w-0">
+            <span class="font-black text-base text-white tracking-tight leading-none">easy<span class="text-cyan-400">mart</span></span>
+            <span class="text-[10px] font-semibold text-slate-400 tracking-wider uppercase mt-0.5">Command OS</span>
+          </div>
+        </a>
+        <button onclick="toggleSidebar()" title="Collapse Sidebar"
+          class="sidebar-collapse-btn hidden lg:flex w-8 h-8 rounded-lg items-center justify-center text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 border border-transparent hover:border-cyan-500/25 transition-all flex-shrink-0">
+          <i class="fa-solid fa-angles-left text-xs"></i>
+        </button>
+        <button onclick="toggleMobileSidebar()" title="Close Menu"
+          class="lg:hidden flex w-8 h-8 rounded-lg items-center justify-center text-slate-400 hover:text-white hover:bg-white/[0.06] flex-shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Live Pulse Pill -->
+      <div class="store-status-card mx-1 p-3 rounded-xl bg-cyan-500/[0.08] border border-cyan-500/25 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
+          </span>
+          <span class="text-[11px] font-semibold text-slate-200">Storefront Live</span>
+        </div>
+        <span class="text-[10px] font-mono font-bold text-cyan-300">99.98%</span>
+      </div>
+
+      <!-- Group 1: COMMAND -->
+      <div>
+        <p class="nav-section-title px-2.5 mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+          Command
+        </p>
+        <nav class="space-y-1">
+
+          <!-- Root Link: Dashboard (No Submenu) -->
+          <button onclick="goDashboard(this)"
+            class="nav-item nav-active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all">
+            <i class="fa-solid fa-table-cells-large w-4 text-center text-xs text-cyan-400"></i>
+            <span class="nav-label">Dashboard</span>
+          </button>
+
+          <!-- Dropdown 2: Order Pipeline -->
+          <div class="nav-group">
+            <button onclick="toggleMenuDropdown(this, 'Order Pipeline')"
+              class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] border border-transparent transition-all">
+              <i class="fa-solid fa-receipt w-4 text-center text-xs"></i>
+              <span class="nav-label">Order Pipeline</span>
+              <span class="nav-badge ml-auto mr-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">12</span>
+              <i class="dropdown-chevron fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
+            </button>
+            <div class="submenu hidden mt-1 ml-4 pl-3 border-l border-white/10 space-y-1">
+              <button onclick="selectSubItem('All Orders', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-list-check w-3.5 text-center text-[11px]"></i><span>All Orders (12)</span>
+              </button>
+              <button onclick="selectSubItem('Pending Dispatch', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-regular fa-clock w-3.5 text-center text-[11px]"></i><span>Pending Dispatch</span>
+              </button>
+              <button onclick="selectSubItem('Shipped & Courier', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-truck-fast w-3.5 text-center text-[11px]"></i><span>Shipped & Courier</span>
+              </button>
+              <button onclick="selectSubItem('Returns & Refunds', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-rotate-left w-3.5 text-center text-[11px]"></i><span>Returns & Refunds</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dropdown 3: Product Catalog -->
+          <div class="nav-group">
+            <button onclick="toggleMenuDropdown(this, 'Product Catalog')"
+              class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] border border-transparent transition-all">
+              <i class="fa-solid fa-cubes w-4 text-center text-xs"></i>
+              <span class="nav-label">Product Catalog</span>
+              <span class="nav-badge ml-auto mr-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-white/[0.07] text-slate-300">24</span>
+              <i class="dropdown-chevron fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
+            </button>
+            <div class="submenu hidden mt-1 ml-4 pl-3 border-l border-white/10 space-y-1">
+              <button onclick="selectSubItem('All Products', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-box-open w-3.5 text-center text-[11px]"></i><span>All Products (24)</span>
+              </button>
+              <button onclick="openProductModal()" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-cyan-400 hover:text-cyan-300 hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-circle-plus w-3.5 text-center text-[11px]"></i><span>Add New Product</span>
+              </button>
+              <button onclick="selectSubItem('Categories', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-layer-group w-3.5 text-center text-[11px]"></i><span>Categories</span>
+              </button>
+              <button onclick="selectSubItem('Inventory & Stock', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-warehouse w-3.5 text-center text-[11px]"></i><span>Inventory & Stock</span>
+              </button>
+            </div>
+          </div>
+
+        </nav>
+      </div>
+
+      <!-- Group 2: GROWTH -->
+      <div>
+        <p class="nav-section-title px-2.5 mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+          Growth & Finance
+        </p>
+        <nav class="space-y-1">
+
+          <!-- Dropdown 4: Flash Deals & Promo -->
+          <div class="nav-group">
+            <button onclick="toggleMenuDropdown(this, 'Flash Deals & Promo')"
+              class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] border border-transparent transition-all">
+              <i class="fa-solid fa-bolt w-4 text-center text-xs"></i>
+              <span class="nav-label">Flash Deals & Promo</span>
+              <i class="dropdown-chevron fa-solid fa-chevron-down ml-auto text-[10px] text-slate-500"></i>
+            </button>
+            <div class="submenu hidden mt-1 ml-4 pl-3 border-l border-white/10 space-y-1">
+              <button onclick="selectSubItem('Active Flash Deals', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-fire w-3.5 text-center text-[11px]"></i><span>Active Flash Deals</span>
+              </button>
+              <button onclick="selectSubItem('Promo Coupons', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-ticket w-3.5 text-center text-[11px]"></i><span>Promo Coupons</span>
+              </button>
+              <button onclick="selectSubItem('Banner Campaigns', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-regular fa-images w-3.5 text-center text-[11px]"></i><span>Banner Campaigns</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dropdown 5: Customers -->
+          <div class="nav-group">
+            <button onclick="toggleMenuDropdown(this, 'Customers')"
+              class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] border border-transparent transition-all">
+              <i class="fa-solid fa-user-group w-4 text-center text-xs"></i>
+              <span class="nav-label">Customers</span>
+              <i class="dropdown-chevron fa-solid fa-chevron-down ml-auto text-[10px] text-slate-500"></i>
+            </button>
+            <div class="submenu hidden mt-1 ml-4 pl-3 border-l border-white/10 space-y-1">
+              <button onclick="selectSubItem('Customer Directory', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-regular fa-address-book w-3.5 text-center text-[11px]"></i><span>Customer Directory</span>
+              </button>
+              <button onclick="selectSubItem('Reviews & Ratings', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-regular fa-star w-3.5 text-center text-[11px]"></i><span>Reviews & Ratings</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dropdown 6: Finance & Payouts -->
+          <div class="nav-group">
+            <button onclick="toggleMenuDropdown(this, 'Finance & Payouts')"
+              class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] border border-transparent transition-all">
+              <i class="fa-solid fa-wallet w-4 text-center text-xs"></i>
+              <span class="nav-label">Finance & Payouts</span>
+              <i class="dropdown-chevron fa-solid fa-chevron-down ml-auto text-[10px] text-slate-500"></i>
+            </button>
+            <div class="submenu hidden mt-1 ml-4 pl-3 border-l border-white/10 space-y-1">
+              <button onclick="selectSubItem('Revenue & Profit', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-coins w-3.5 text-center text-[11px]"></i><span>Revenue & Profit</span>
+              </button>
+              <button onclick="selectSubItem('bKash & Nagad Payouts', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-money-bill-transfer w-3.5 text-center text-[11px]"></i><span>bKash & Nagad Payouts</span>
+              </button>
+              <button onclick="showToast('Exported', 'CSV sales ledger downloaded')" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-file-csv w-3.5 text-center text-[11px]"></i><span>Export CSV Ledger</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dropdown 7: Settings -->
+          <div class="nav-group">
+            <button onclick="toggleMenuDropdown(this, 'System Settings')"
+              class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] border border-transparent transition-all">
+              <i class="fa-solid fa-gear w-4 text-center text-xs"></i>
+              <span class="nav-label">System Settings</span>
+              <i class="dropdown-chevron fa-solid fa-chevron-down ml-auto text-[10px] text-slate-500"></i>
+            </button>
+            <div class="submenu hidden mt-1 ml-4 pl-3 border-l border-white/10 space-y-1">
+              <button onclick="selectSubItem('Store Settings', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-sliders w-3.5 text-center text-[11px]"></i><span>Store Settings</span>
+              </button>
+              <button onclick="selectSubItem('Admin Roles', this)" class="sub-item w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all">
+                <i class="fa-solid fa-user-shield w-3.5 text-center text-[11px]"></i><span>Admin Roles</span>
+              </button>
+            </div>
+          </div>
+
+        </nav>
+      </div>
+    </div>
+
+    <!-- Bottom Profile & Store Link -->
+    <div class="space-y-2 pt-3 border-t border-white/[0.07]">
+      <a href="index.html"
+        class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[12px] font-medium text-slate-400 hover:text-white hover:bg-white/[0.05] transition-all">
+        <i class="fa-solid fa-arrow-up-right-from-square w-4 text-center text-xs"></i>
+        <span class="nav-label">Open Live Store</span>
+      </a>
+
+      <div class="profile-card flex items-center gap-2.5 p-2 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+        <div
+          class="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-teal-400 flex items-center justify-center text-xs font-extrabold text-slate-950 shadow-md shadow-cyan-500/20 flex-shrink-0">
+          AR
+        </div>
+        <div class="profile-meta min-w-0 flex-1">
+          <p class="text-xs font-semibold text-white truncate">Arif Rahman</p>
+          <p class="text-[10px] text-slate-400 truncate">Founder • Dhaka HQ</p>
+        </div>
+        <button onclick="showToast('Preferences', 'System preferences opened')" class="profile-meta text-slate-400 hover:text-white">
+          <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN WORKSPACE ===== -->
+  <div class="flex-1 min-w-0 flex flex-col">
+
+    <!-- Top Glass Navbar (Light Frosted Tint in White Mode, Obsidian in Dark Mode) -->
+    <header
+      class="sticky top-0 z-30 h-16 bg-gradient-to-r from-white/95 via-cyan-50/50 to-white/95 dark:from-[#0b101b]/95 dark:via-[#0b101b]/95 dark:to-[#0b101b]/95 backdrop-blur-2xl border-b border-slate-200/90 dark:border-white/[0.07] px-4 sm:px-7 flex items-center justify-between gap-4 shadow-xs dark:shadow-none transition-colors duration-300">
+
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleMobileSidebar()"
+          class="lg:hidden w-9 h-9 rounded-xl bg-white dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center text-slate-700 dark:text-slate-300 shadow-2xs">
+          <i class="fa-solid fa-bars text-sm"></i>
+        </button>
+        <button id="header-sidebar-open" onclick="toggleSidebar()" title="Open Sidebar"
+          class="hidden w-9 h-9 rounded-xl bg-white dark:bg-white/[0.05] hover:bg-cyan-50 dark:hover:bg-cyan-500/15 border border-slate-200 dark:border-white/[0.08] hover:border-cyan-400/60 items-center justify-center text-slate-700 dark:text-slate-300 hover:text-cyan-700 dark:hover:text-cyan-300 transition-all flex-shrink-0 shadow-2xs">
+          <i class="fa-solid fa-angles-right text-xs"></i>
+        </button>
+        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 truncate">
+          <span class="font-semibold text-slate-800 dark:text-slate-200">EasyMart Tech & Audio</span>
+          <span class="text-slate-300 dark:text-slate-600">/</span>
+          <span id="breadcrumb-current" class="text-cyan-700 dark:text-cyan-400 font-semibold">Dashboard</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Segmented Dark / Light Pill Switcher -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-slate-200/75 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08]">
+          <button id="btn-mode-light" onclick="applyTheme('light', true)" title="White Mode"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400">
+            <i class="fa-solid fa-sun text-[10px]"></i>
+            <span class="hidden sm:inline">Light</span>
+          </button>
+          <button id="btn-mode-dark" onclick="applyTheme('dark', true)" title="Dark Mode"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400">
+            <i class="fa-solid fa-moon text-[10px]"></i>
+            <span class="hidden sm:inline">Dark</span>
+          </button>
+        </div>
+
+        <!-- Notifications Bell -->
+        <button onclick="showToast('Notifications', '3 new COD orders awaiting confirmation')" title="Notifications"
+          class="relative w-9 h-9 rounded-xl bg-white dark:bg-white/[0.05] hover:bg-slate-50 dark:hover:bg-white/[0.09] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center text-slate-600 dark:text-slate-300 transition-all shadow-2xs">
+          <i class="fa-regular fa-bell text-xs"></i>
+          <span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-cyan-500"></span>
+        </button>
+
+        <!-- Header Profile Section Dropdown -->
+        <div class="relative">
+          <button id="header-profile-btn" onclick="toggleHeaderProfile()"
+            class="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-xl bg-white/90 dark:bg-white/[0.05] hover:bg-slate-50 dark:hover:bg-white/[0.09] border border-slate-200 dark:border-white/[0.08] transition-all shadow-2xs">
+            <div class="relative">
+              <div
+                class="w-7 h-7 rounded-lg bg-gradient-to-tr from-cyan-600 to-teal-500 dark:from-cyan-400 dark:to-teal-400 flex items-center justify-center text-[11px] font-extrabold text-white dark:text-slate-950">
+                AR
+              </div>
+              <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-[#0b101b]"></span>
+            </div>
+            <div class="hidden sm:flex flex-col text-left leading-tight">
+              <span class="text-xs font-bold text-slate-800 dark:text-white">Arif Rahman</span>
+              <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Super Admin</span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 ml-0.5"></i>
+          </button>
+
+          <!-- Profile Dropdown Menu -->
+          <div id="header-profile-menu"
+            class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#0f141e] border border-slate-200 dark:border-white/[0.08] shadow-2xl p-1.5 z-50 text-xs">
+            <div class="px-3 py-2 border-b border-slate-100 dark:border-white/[0.06] mb-1">
+              <p class="font-bold text-slate-900 dark:text-white">Arif Rahman</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">admin@easymart.bd</p>
+            </div>
+            <button onclick="showToast('Profile', 'Opened Admin Profile'); toggleHeaderProfile();"
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors">
+              <i class="fa-regular fa-user w-4 text-cyan-600 dark:text-cyan-400"></i>
+              <span>My Profile</span>
+            </button>
+            <button onclick="openProductModal(); toggleHeaderProfile();"
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors">
+              <i class="fa-solid fa-plus w-4 text-cyan-600 dark:text-cyan-400"></i>
+              <span>Add New Product</span>
+            </button>
+            <a href="index.html"
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors">
+              <i class="fa-solid fa-store w-4 text-cyan-600 dark:text-cyan-400"></i>
+              <span>View Storefront</span>
+            </a>
+            <div class="h-px bg-slate-100 dark:bg-white/[0.06] my-1"></div>
+            <button onclick="showToast('Signed Out', 'Admin session locked'); toggleHeaderProfile();"
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors font-semibold">
+              <i class="fa-solid fa-arrow-right-from-bracket w-4"></i>
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 sm:p-7 max-w-[1440px] w-full mx-auto space-y-6">
+
+      <!-- Executive Header + Segmented Timeframe Control -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-200 dark:border-cyan-500/25 text-[11px] font-semibold text-cyan-800 dark:text-cyan-300 mb-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-600 dark:bg-cyan-400 animate-pulse"></span>
+            <span>Q4 Performance • Real-time Sync</span>
+          </div>
+          <h1 id="page-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Dashboard</h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Net profit margin up <span class="text-cyan-700 dark:text-cyan-400 font-bold">+24.8%</span> compared to October across 312 fulfilled orders.
+          </p>
+        </div>
+
+        <!-- Segmented Timeframe Pills -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-white/90 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/[0.07] self-start md:self-auto shadow-2xs">
+          <button onclick="setTimeframe('7D', this)" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">7D</button>
+          <button onclick="setTimeframe('30D', this)" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">30D</button>
+          <button onclick="setTimeframe('90D', this)" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-cyan-600 to-teal-600 dark:from-cyan-400 dark:to-cyan-400 text-white dark:text-slate-950 shadow-sm shadow-cyan-600/20 transition-all">90D</button>
+          <button onclick="setTimeframe('1Y', this)" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">1Y</button>
+        </div>
+      </div>
+
+      <!-- ===== ROW 1: 4 EXECUTIVE METRIC CARDS WITH SVG SPARKLINES ===== -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+
+        <!-- KPI 1 -->
+        <div class="luxe-card kpi-glow-line kpi-color-card kpi-color-1 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Gross Revenue</span>
+            <div class="kpi-badge w-8 h-8 rounded-lg bg-cyan-50 dark:bg-cyan-500/15 border border-cyan-200/80 dark:border-cyan-500/25 flex items-center justify-center text-cyan-700 dark:text-cyan-400">
+              <i class="fa-solid fa-bangladeshi-taka-sign text-xs"></i>
+            </div>
+          </div>
+          <div class="flex items-end justify-between gap-2 mb-3">
+            <div class="text-2xl sm:text-[26px] font-extrabold text-slate-900 dark:text-white tracking-tight tabular-nums">৳7,84,250</div>
+            <svg class="w-20 h-8 text-cyan-500 dark:text-cyan-400 flex-shrink-0" viewBox="0 0 80 32" fill="none">
+              <path d="M2 26 C14 24, 18 17, 28 19 C38 21, 44 10, 56 12 C66 14, 72 5, 78 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="kpi-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold">
+              <i class="fa-solid fa-arrow-trend-up text-[10px]"></i> +24.8%
+            </span>
+            <span class="kpi-sub text-slate-400 dark:text-slate-500">vs last period</span>
+          </div>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="luxe-card kpi-glow-line kpi-color-card kpi-color-2 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Total Orders</span>
+            <div class="kpi-badge w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-500/15 border border-teal-200/80 dark:border-teal-500/25 flex items-center justify-center text-teal-700 dark:text-teal-400">
+              <i class="fa-solid fa-bag-shopping text-xs"></i>
+            </div>
+          </div>
+          <div class="flex items-end justify-between gap-2 mb-3">
+            <div class="text-2xl sm:text-[26px] font-extrabold text-slate-900 dark:text-white tracking-tight tabular-nums">312</div>
+            <svg class="w-20 h-8 text-teal-500 dark:text-teal-400 flex-shrink-0" viewBox="0 0 80 32" fill="none">
+              <path d="M2 24 C16 25, 22 19, 34 17 C46 15, 52 18, 62 9 C69 4, 74 5, 78 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="kpi-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold">
+              <i class="fa-solid fa-arrow-trend-up text-[10px]"></i> +16.2%
+            </span>
+            <span class="kpi-sub text-slate-400 dark:text-slate-500">12 awaiting dispatch</span>
+          </div>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="luxe-card kpi-glow-line kpi-color-card kpi-color-3 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Avg. Order Value</span>
+            <div class="kpi-badge w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-500/15 border border-sky-200/80 dark:border-sky-500/25 flex items-center justify-center text-sky-700 dark:text-sky-400">
+              <i class="fa-solid fa-layer-group text-xs"></i>
+            </div>
+          </div>
+          <div class="flex items-end justify-between gap-2 mb-3">
+            <div class="text-2xl sm:text-[26px] font-extrabold text-slate-900 dark:text-white tracking-tight tabular-nums">৳25,136</div>
+            <svg class="w-20 h-8 text-sky-500 dark:text-sky-400 flex-shrink-0" viewBox="0 0 80 32" fill="none">
+              <path d="M2 22 C14 20, 24 23, 36 16 C48 10, 56 13, 66 8 C72 5, 75 6, 78 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="kpi-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold">
+              <i class="fa-solid fa-arrow-trend-up text-[10px]"></i> +8.4%
+            </span>
+            <span class="kpi-sub text-slate-400 dark:text-slate-500">Flagship tier up</span>
+          </div>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="luxe-card kpi-glow-line kpi-color-card kpi-color-4 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Conversion Rate</span>
+            <div class="kpi-badge w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-500/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+              <i class="fa-solid fa-bullseye text-xs"></i>
+            </div>
+          </div>
+          <div class="flex items-end justify-between gap-2 mb-3">
+            <div class="text-2xl sm:text-[26px] font-extrabold text-slate-900 dark:text-white tracking-tight tabular-nums">4.62%</div>
+            <svg class="w-20 h-8 text-emerald-500 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 80 32" fill="none">
+              <path d="M2 25 C14 22, 24 18, 36 19 C48 20, 56 11, 66 9 C72 8, 75 5, 78 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="kpi-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold">
+              <i class="fa-solid fa-arrow-trend-up text-[10px]"></i> +0.9%
+            </span>
+            <span class="kpi-sub text-slate-400 dark:text-slate-500">Checkout optimized</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== ROW 2: ASYMMETRIC BENTO (8-COL CHART + 4-COL RADIAL TARGET & PAYMENTS) ===== -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+        <!-- Left 8 Cols -->
+        <div class="luxe-card panel-cyan rounded-2xl p-5 sm:p-6 xl:col-span-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Revenue Trajectory</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Gross sales vs net profit margin over time</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleChartSeries(0, this)"
+                class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-500/10 border border-slate-300/70 dark:border-slate-500/25 text-[11px] font-semibold text-slate-700 dark:text-slate-300 transition-opacity">
+                <span class="w-2 h-2 rounded-full bg-slate-500 dark:bg-slate-400"></span> Gross Sales
+              </button>
+              <button onclick="toggleChartSeries(1, this)"
+                class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 transition-opacity">
+                <span class="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400"></span> Net Profit
+              </button>
+            </div>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="revenueChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: Radial Gauge + Payment Channels -->
+        <div class="luxe-card panel-indigo rounded-2xl p-5 sm:p-6 xl:col-span-4 flex flex-col justify-between space-y-5">
+          <div class="flex items-center gap-4">
+            <!-- SVG Radial Ring Gauge -->
+            <div class="relative w-24 h-24 flex-shrink-0">
+              <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="9" fill="none"
+                  class="text-slate-200 dark:text-white/[0.07]" />
+                <circle cx="50" cy="50" r="40" stroke="url(#cyanRingGrad)" stroke-width="9" fill="none"
+                  stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="54.2" />
+                <defs>
+                  <linearGradient id="cyanRingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#06b6d4" />
+                    <stop offset="100%" stop-color="#2dd4bf" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-base font-extrabold text-slate-900 dark:text-white tabular-nums">78.4%</span>
+                <span class="text-[9px] font-semibold uppercase tracking-wider text-slate-400">Goal</span>
+              </div>
+            </div>
+
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Monthly Target</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">৳7,84,250 of ৳10,00,000</p>
+              <p class="text-[11px] font-semibold text-cyan-600 dark:text-cyan-400 mt-1.5">৳2,15,750 to Q4 bonus</p>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-200/80 dark:border-white/[0.06] space-y-2.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Payment Channels</p>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-100/75 dark:bg-white/[0.025] border border-slate-200/70 dark:border-white/[0.05] text-xs">
+              <span class="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-medium">
+                <span class="w-2 h-2 rounded-full bg-pink-500"></span> bKash Merchant
+              </span>
+              <span class="font-bold text-slate-900 dark:text-white tabular-nums">৳3,60,755</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-100/75 dark:bg-white/[0.025] border border-slate-200/70 dark:border-white/[0.05] text-xs">
+              <span class="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400"></span> Cash on Delivery
+              </span>
+              <span class="font-bold text-slate-900 dark:text-white tabular-nums">৳2,43,117</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-100/75 dark:bg-white/[0.025] border border-slate-200/70 dark:border-white/[0.05] text-xs">
+              <span class="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-medium">
+                <span class="w-2 h-2 rounded-full bg-orange-500 dark:bg-orange-400"></span> Nagad & Rocket
+              </span>
+              <span class="font-bold text-slate-900 dark:text-white tabular-nums">৳1,80,378</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== ROW 3: LIVE ORDER PIPELINE (7 COLS) + TOP PERFORMING GEAR (5 COLS) ===== -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+        <!-- Live Order Pipeline -->
+        <div class="luxe-card panel-sky rounded-2xl overflow-hidden xl:col-span-7">
+          <div class="p-5 border-b border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Live Order Pipeline</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Click any status pill to advance fulfillment stage</p>
+            </div>
+            <a href="track-order.html" class="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300">Track Page →</a>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50/90 dark:bg-white/[0.02] text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-200/80 dark:border-white/[0.06]">
+                <tr>
+                  <th class="px-5 py-3">Invoice</th>
+                  <th class="px-5 py-3">Customer</th>
+                  <th class="px-5 py-3">Item</th>
+                  <th class="px-5 py-3">Method</th>
+                  <th class="px-5 py-3">Amount</th>
+                  <th class="px-5 py-3 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody" class="divide-y divide-slate-200/70 dark:divide-white/[0.05] text-slate-700 dark:text-slate-300">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Top Performing Gear -->
+        <div class="luxe-card panel-emerald rounded-2xl p-5 xl:col-span-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Top Performing Gear</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Best sellers & inventory health</p>
+              </div>
+              <a href="shop.html" class="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300">Catalog →</a>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-100/75 dark:bg-white/[0.025] border border-slate-200/70 dark:border-white/[0.05]">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-headphones text-xs"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">Sony WH-1000XM5 ANC</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">42 units sold • Stock: 18</p>
+                  </div>
+                </div>
+                <span class="text-xs font-bold text-slate-900 dark:text-white tabular-nums ml-2">৳34,900</span>
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-100/75 dark:bg-white/[0.025] border border-slate-200/70 dark:border-white/[0.05]">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-mobile-screen text-xs"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">Samsung Galaxy S23 5G</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">31 units sold • <span class="text-amber-600 dark:text-amber-400 font-semibold">Low Stock: 5</span></p>
+                  </div>
+                </div>
+                <span class="text-xs font-bold text-slate-900 dark:text-white tabular-nums ml-2">৳79,900</span>
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-100/75 dark:bg-white/[0.025] border border-slate-200/70 dark:border-white/[0.05]">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-clock text-xs"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">Apple Watch Series 8</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">27 units sold • Stock: 14</p>
+                  </div>
+                </div>
+                <span class="text-xs font-bold text-slate-900 dark:text-white tabular-nums ml-2">৳42,500</span>
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-100/75 dark:bg-white/[0.025] border border-slate-200/70 dark:border-white/[0.05]">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-volume-high text-xs"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">JBL Flip 6 Bluetooth</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">64 units sold • Stock: 35</p>
+                  </div>
+                </div>
+                <span class="text-xs font-bold text-slate-900 dark:text-white tabular-nums ml-2">৳8,500</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===== ADD PRODUCT MODAL ===== -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 dark:bg-black/75 backdrop-blur-sm">
+    <div class="luxe-card w-full max-w-md rounded-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
+            <i class="fa-solid fa-box-open text-xs"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Add New Product</h3>
+        </div>
+        <button onclick="closeProductModal()" class="text-slate-400 hover:text-slate-900 dark:hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddProduct(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Product Title</label>
+          <input required type="text" placeholder="e.g., Sony WF-1000XM5 Earbuds"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#05070b] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white outline-none focus:border-cyan-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Price (৳)</label>
+            <input required type="number" placeholder="28500"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#05070b] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white outline-none focus:border-cyan-500">
+          </div>
+          <div>
+            <label class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Initial Stock</label>
+            <input required type="number" placeholder="25"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#05070b] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white outline-none focus:border-cyan-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Category</label>
+          <select class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#05070b] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white outline-none focus:border-cyan-500">
+            <option>Flagship Audio</option>
+            <option>Smartphones</option>
+            <option>Smartwatches</option>
+            <option>Accessories</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeProductModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/[0.1] font-medium">Cancel</button>
+          <button type="submit"
+            class="shimmer-btn px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 font-bold">Publish Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div id="admin-toast"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-white dark:bg-[#0e141e] border border-cyan-500/35 text-slate-900 dark:text-white px-4 py-3 rounded-2xl shadow-2xl text-xs">
+    <span class="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400"></span>
+    <div>
+      <p id="toast-title" class="font-semibold"></p>
+      <p id="toast-msg" class="text-slate-500 dark:text-slate-400"></p>
+    </div>
+  </div>
+
+  <script>
+    // ===== THEME (DARK / LIGHT) =====
+    function applyTheme(theme, notify = false) {
+      const html = document.documentElement;
+      const btnLight = document.getElementById('btn-mode-light');
+      const btnDark = document.getElementById('btn-mode-dark');
+      const activeCls = ['bg-gradient-to-r', 'from-cyan-600', 'to-teal-600', 'dark:from-cyan-400', 'dark:to-cyan-400', 'text-white', 'dark:text-slate-950', 'shadow-xs', 'font-bold'];
+      const idleCls = ['text-slate-600', 'dark:text-slate-400', 'font-semibold'];
+
+      if (theme === 'light') {
+        html.classList.remove('dark');
+        btnLight.classList.add(...activeCls);
+        btnLight.classList.remove(...idleCls);
+        btnDark.classList.remove(...activeCls);
+        btnDark.classList.add(...idleCls);
+      } else {
+        html.classList.add('dark');
+        btnDark.classList.add(...activeCls);
+        btnDark.classList.remove(...idleCls);
+        btnLight.classList.remove(...activeCls);
+        btnLight.classList.add(...idleCls);
+      }
+      localStorage.setItem('easymart-admin-theme', theme);
+      if (window.revenueChart) syncChartTheme();
+      if (notify) showToast('Theme Changed', `Switched to ${theme === 'dark' ? 'Dark' : 'Light'} mode`);
+    }
+
+    // ===== COLLAPSIBLE SIDEBAR =====
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const openBtn = document.getElementById('header-sidebar-open');
+      const isCollapsed = sb.classList.toggle('collapsed');
+      if (isCollapsed) {
+        openBtn.classList.remove('hidden');
+        openBtn.classList.add('lg:flex');
+      } else {
+        openBtn.classList.add('hidden');
+        openBtn.classList.remove('lg:flex');
+      }
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('mobile-backdrop').classList.toggle('hidden');
+    }
+
+    // Root Dashboard Button (Always returns to main Dashboard view, no submenu)
+    function goDashboard(btn) {
+      document.querySelectorAll('.nav-group').forEach(g => {
+        g.classList.remove('dropdown-open');
+        g.querySelector('.submenu')?.classList.add('hidden');
+      });
+      document.querySelectorAll('.sub-item').forEach(el => el.classList.remove('sub-active'));
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.remove('nav-active');
+        el.classList.add('text-slate-400', 'font-medium');
+        const ic = el.querySelector('i');
+        if (ic) ic.classList.remove('text-cyan-400');
+      });
+      btn.classList.remove('text-slate-400', 'font-medium');
+      btn.classList.add('nav-active');
+      const activeIcon = btn.querySelector('i');
+      if (activeIcon) activeIcon.classList.add('text-cyan-400');
+
+      document.getElementById('breadcrumb-current').textContent = 'Dashboard';
+      document.getElementById('page-title').textContent = 'Dashboard';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Sidebar Multi-Menu Dropdown System
+    function toggleMenuDropdown(btn, title) {
+      const sb = document.getElementById('sidebar');
+      if (sb.classList.contains('collapsed')) {
+        toggleSidebar();
+      }
+
+      const group = btn.closest('.nav-group');
+      const submenu = group.querySelector('.submenu');
+      const isOpen = !submenu.classList.contains('hidden');
+
+      // Close other open dropdowns for clean accordion behavior
+      document.querySelectorAll('.nav-group').forEach(g => {
+        if (g !== group) {
+          g.classList.remove('dropdown-open');
+          g.querySelector('.submenu')?.classList.add('hidden');
+        }
+      });
+
+      if (isOpen) {
+        group.classList.remove('dropdown-open');
+        submenu.classList.add('hidden');
+      } else {
+        group.classList.add('dropdown-open');
+        submenu.classList.remove('hidden');
+      }
+
+      // Set active parent styling
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.remove('nav-active');
+        el.classList.add('text-slate-400', 'font-medium');
+        const ic = el.querySelector('i');
+        if (ic) ic.classList.remove('text-cyan-400');
+      });
+      btn.classList.remove('text-slate-400', 'font-medium');
+      btn.classList.add('nav-active');
+      const activeIcon = btn.querySelector('i');
+      if (activeIcon) activeIcon.classList.add('text-cyan-400');
+
+      document.getElementById('breadcrumb-current').textContent = title;
+      document.getElementById('page-title').textContent = title;
+    }
+
+    function selectSubItem(subTitle, subBtn) {
+      document.querySelectorAll('.sub-item').forEach(el => el.classList.remove('sub-active'));
+      subBtn.classList.add('sub-active');
+      document.getElementById('breadcrumb-current').textContent = subTitle;
+      document.getElementById('page-title').textContent = subTitle;
+      showToast('Section Loaded', `Viewing ${subTitle}`);
+    }
+
+    // Header Profile Dropdown
+    function toggleHeaderProfile() {
+      document.getElementById('header-profile-menu').classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = document.getElementById('header-profile-btn');
+      const menu = document.getElementById('header-profile-menu');
+      if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    // Segmented Timeframe Control
+    function setTimeframe(tf, btn) {
+      document.querySelectorAll('.tf-btn').forEach(b => {
+        b.classList.remove('bg-gradient-to-r', 'from-cyan-600', 'to-teal-600', 'dark:from-cyan-400', 'dark:to-cyan-400', 'text-white', 'dark:text-slate-950', 'font-bold', 'shadow-sm', 'shadow-cyan-600/20');
+        b.classList.add('text-slate-600', 'dark:text-slate-400', 'font-medium');
+      });
+      btn.classList.remove('text-slate-600', 'dark:text-slate-400', 'font-medium');
+      btn.classList.add('bg-gradient-to-r', 'from-cyan-600', 'to-teal-600', 'dark:from-cyan-400', 'dark:to-cyan-400', 'text-white', 'dark:text-slate-950', 'font-bold', 'shadow-sm', 'shadow-cyan-600/20');
+      showToast('Timeframe Updated', `Showing metrics for last ${tf}`);
+    }
+
+    // Live Order Pipeline Table
+    const orders = [
+      { id: 'EM-8412', customer: 'Tanvir Hasan', initials: 'TH', item: 'Sony WH-1000XM5', method: 'bKash', amount: '৳34,900', status: 'Confirmed' },
+      { id: 'EM-8411', customer: 'Nusrat Jahan', initials: 'NJ', item: 'Apple Watch Series 8', method: 'COD', amount: '৳42,500', status: 'Pending' },
+      { id: 'EM-8410', customer: 'Mahmudul Islam', initials: 'MI', item: 'Galaxy S23 5G', method: 'Nagad', amount: '৳79,900', status: 'Shipped' },
+      { id: 'EM-8409', customer: 'Farhana Akter', initials: 'FA', item: 'JBL Flip 6', method: 'COD', amount: '৳8,500', status: 'Delivered' },
+      { id: 'EM-8408', customer: 'Sajid Karim', initials: 'SK', item: 'Google Pixel 7 5G', method: 'bKash', amount: '৳58,900', status: 'Shipped' },
+    ];
+
+    const statusCycle = ['Pending', 'Confirmed', 'Shipped', 'Delivered'];
+    const statusBadge = {
+      Pending: 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/25',
+      Confirmed: 'bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/25',
+      Shipped: 'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-500/25',
+      Delivered: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25'
+    };
+
+    function renderOrders(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      const filtered = q ? orders.filter(o =>
+        o.id.toLowerCase().includes(q) ||
+        o.customer.toLowerCase().includes(q) ||
+        o.item.toLowerCase().includes(q) ||
+        o.method.toLowerCase().includes(q)
+      ) : orders;
+
+      document.getElementById('orders-tbody').innerHTML = filtered.map((o) => {
+        const realIdx = orders.indexOf(o);
+        return `
+          <tr class="hover:bg-slate-50/90 dark:hover:bg-white/[0.025] transition-colors">
+            <td class="px-5 py-3.5 font-mono font-semibold text-slate-900 dark:text-white">${o.id}</td>
+            <td class="px-5 py-3.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold flex items-center justify-center">${o.initials}</span>
+                <span class="text-slate-800 dark:text-slate-200 font-medium">${o.customer}</span>
+              </div>
+            </td>
+            <td class="px-5 py-3.5 text-slate-600 dark:text-slate-300">${o.item}</td>
+            <td class="px-5 py-3.5">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 text-[11px] font-medium">${o.method}</span>
+            </td>
+            <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-white tabular-nums">${o.amount}</td>
+            <td class="px-5 py-3.5 text-right">
+              <button onclick="cycleOrderStatus(${realIdx})"
+                class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${statusBadge[o.status]} hover:scale-105 transition-transform">
+                ${o.status}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function cycleOrderStatus(idx) {
+      const curr = orders[idx].status;
+      orders[idx].status = statusCycle[(statusCycle.indexOf(curr) + 1) % statusCycle.length];
+      renderOrders();
+      showToast('Order Updated', `${orders[idx].id} marked as ${orders[idx].status}`);
+    }
+
+    renderOrders();
+
+    // Chart.js Dual-Series Trajectory
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    const gSlate = ctx.createLinearGradient(0, 0, 0, 290);
+    gSlate.addColorStop(0, 'rgba(148, 163, 184, 0.22)');
+    gSlate.addColorStop(1, 'rgba(148, 163, 184, 0.0)');
+
+    const gCyan = ctx.createLinearGradient(0, 0, 0, 290);
+    gCyan.addColorStop(0, 'rgba(34, 211, 238, 0.38)');
+    gCyan.addColorStop(1, 'rgba(34, 211, 238, 0.0)');
+
+    window.revenueChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+        datasets: [
+          {
+            label: 'Gross Sales',
+            data: [410000, 485000, 462000, 590000, 628000, 784250],
+            borderColor: '#94a3b8',
+            backgroundColor: gSlate,
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 3,
+            pointBackgroundColor: '#94a3b8',
+            pointHoverRadius: 6
+          },
+          {
+            label: 'Net Profit',
+            data: [128000, 152000, 146000, 194000, 208000, 264500],
+            borderColor: '#06b6d4',
+            backgroundColor: gCyan,
+            borderWidth: 2.5,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 3.5,
+            pointBackgroundColor: '#06b6d4',
+            pointHoverRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0c1118',
+            titleColor: '#f8fafc',
+            bodyColor: '#cbd5e1',
+            borderColor: 'rgba(34, 211, 238, 0.35)',
+            borderWidth: 1,
+            padding: 10,
+            cornerRadius: 10,
+            callbacks: {
+              label: (c) => ` ${c.dataset.label}: ৳${c.parsed.y.toLocaleString()}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: { color: '#64748b', font: { size: 11 } }
+          },
+          y: {
+            grid: { color: 'rgba(255,255,255,0.04)' },
+            border: { display: false },
+            ticks: {
+              color: '#64748b',
+              font: { size: 11 },
+              callback: (v) => '৳' + (v / 1000) + 'k'
+            }
+          }
+        }
+      }
+    });
+
+    function syncChartTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const chart = window.revenueChart;
+      chart.options.scales.y.grid.color = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.06)';
+      chart.options.plugins.tooltip.backgroundColor = isDark ? '#0c1118' : '#ffffff';
+      chart.options.plugins.tooltip.titleColor = isDark ? '#f8fafc' : '#0f172a';
+      chart.options.plugins.tooltip.bodyColor = isDark ? '#cbd5e1' : '#334155';
+      chart.data.datasets[1].borderColor = isDark ? '#22d3ee' : '#0891b2';
+      chart.data.datasets[1].pointBackgroundColor = isDark ? '#22d3ee' : '#0891b2';
+      chart.update();
+    }
+
+    function toggleChartSeries(idx, btn) {
+      const meta = window.revenueChart.getDatasetMeta(idx);
+      meta.hidden = meta.hidden === null ? !window.revenueChart.data.datasets[idx].hidden : null;
+      window.revenueChart.update();
+      btn.classList.toggle('opacity-40');
+    }
+
+    // Initialize saved theme
+    applyTheme(localStorage.getItem('easymart-admin-theme') || 'dark', false);
+
+    // Modal & Toast
+    function openProductModal() {
+      const m = document.getElementById('product-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeProductModal() {
+      const m = document.getElementById('product-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function handleAddProduct(e) {
+      e.preventDefault();
+      closeProductModal();
+      showToast('Product Published', 'Ready to sync with Laravel backend API');
+    }
+
+    let toastTimer;
+    function showToast(title, msg) {
+      const t = document.getElementById('admin-toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+        t.classList.remove('flex');
+      }, 2800);
+    }
+  </script>
+</body>
+
+</html>
